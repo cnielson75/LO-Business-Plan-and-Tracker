@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NE Financial — LO Business Plan Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --forest:  #1A5C2A;
+  --forest2: #0F3A19;
+  --gold:    #C8A44A;
+  --gold2:   #A8872E;
+  --cream:   #F8F4ED;
+  --cream2:  #EDE8DF;
+  --sage:    #4A7C59;
+  --sage2:   #3A6347;
+  --dark:    #0D1B0F;
+  --mid:     #2D4A32;
+  --gray:    #6B7C70;
+  --lgray:   #9CAD9E;
+  --white:   #FFFFFF;
+  --red:     #B94040;
+  --blue:    #2563EB;
+  --r8: 8px; --r12: 12px; --r16: 16px;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.12);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--cream);
+  color:var(--dark);
+  min-height:100vh;
+  font-size:14px;
+  line-height:1.6;
+}
+
+/* ── LAYOUT ── */
+.shell{display:flex;flex-direction:column;min-height:100vh}
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:var(--forest2);
+  padding:0 28px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:2px solid var(--gold);
+  height:60px;
+  box-shadow:0 2px 16px rgba(0,0,0,0.2);
+}
+.topbar-brand{display:flex;align-items:center;gap:12px}
+.topbar-logo{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--white);letter-spacing:.5px}
+.topbar-logo span{color:var(--gold)}
+.topbar-sub{font-size:11px;color:rgba(255,255,255,0.5);margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.save-badge{
+  display:flex;align-items:center;gap:5px;
+  background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.15);
+  border-radius:20px;
+  padding:4px 12px;
+  font-size:11px;color:rgba(255,255,255,0.7);
+  transition:all .3s;
+}
+.save-badge.saving{border-color:var(--gold);color:var(--gold)}
+.save-badge.saved{border-color:#4ade80;color:#4ade80}
+
+/* ── TABS ── */
+.tab-nav{
+  background:var(--forest);
+  display:flex;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+  padding:0 12px;
+}
+.tab-nav::-webkit-scrollbar{height:3px}
+.tab-nav::-webkit-scrollbar-thumb{background:var(--gold);border-radius:2px}
+.tab-btn{
+  flex-shrink:0;
+  padding:0 20px;
+  height:48px;
+  font-family:'Outfit',sans-serif;
+  font-size:12px;font-weight:600;
+  color:rgba(255,255,255,0.55);
+  border:none;
+  background:transparent;
+  cursor:pointer;
+  position:relative;
+  letter-spacing:.3px;
+  white-space:nowrap;
+  transition:color .2s;
+  display:flex;align-items:center;gap:7px;
+}
+.tab-btn:hover{color:rgba(255,255,255,.85)}
+.tab-btn.active{color:var(--white)}
+.tab-btn.active::after{
+  content:'';position:absolute;bottom:0;left:20px;right:20px;
+  height:3px;background:var(--gold);border-radius:3px 3px 0 0;
+}
+.tab-ico{font-size:15px}
+
+/* ── CONTENT AREA ── */
+.content{flex:1;max-width:1000px;margin:0 auto;padding:28px 20px 80px;width:100%}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ── CARDS ── */
+.card{
+  background:var(--white);
+  border-radius:var(--r16);
+  padding:28px 32px;
+  margin-bottom:20px;
+  box-shadow:var(--shadow-md);
+  border:1px solid rgba(26,92,42,0.07);
+}
+.card-header{margin-bottom:20px}
+.card-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px;font-weight:700;
+  color:var(--forest);
+  line-height:1.2;
+}
+.card-sub{
+  font-size:13px;color:var(--gray);
+  margin-top:5px;line-height:1.5;
+}
+
+/* ── FORM ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:640px){
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr!important}
+  .topbar{padding:0 16px}
+  .content{padding:20px 14px 60px}
+  .card{padding:20px 18px}
+}
+
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{
+  font-size:10px;font-weight:700;
+  color:var(--forest);
+  text-transform:uppercase;
+  letter-spacing:.6px;
+}
+.field label .hint{
+  font-weight:400;text-transform:none;
+  color:var(--lgray);letter-spacing:0;font-size:11px;
+}
+input[type=text],input[type=number],input[type=email],
+select,textarea{
+  padding:10px 13px;
+  border:1.5px solid rgba(26,92,42,0.15);
+  border-radius:var(--r8);
+  font-family:'Outfit',sans-serif;
+  font-size:14px;
+  color:var(--dark);
+  background:var(--cream);
+  transition:all .2s;
+  width:100%;
+  -webkit-appearance:none;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;
+  border-color:var(--sage);
+  box-shadow:0 0 0 3px rgba(74,124,89,0.12);
+  background:var(--white);
+}
+textarea{resize:vertical;min-height:80px}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234A7C59' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;}
+
+/* ── RANGE ── */
+.range-row{display:flex;align-items:center;gap:12px;margin-top:6px}
+.range-row input[type=range]{flex:1;accent-color:var(--forest);height:5px}
+.range-val{font-weight:700;color:var(--forest);min-width:50px;text-align:right;font-size:16px;font-family:'Cormorant Garamond',serif}
+
+/* ── STAT CARDS ── */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+@media(max-width:640px){.stat-grid{grid-template-columns:1fr 1fr}}
+.stat{
+  background:linear-gradient(135deg,#f0fdf4,#e8f5e9);
+  border-radius:var(--r12);
+  padding:14px 16px;
+  border-left:3px solid var(--forest);
+}
+.stat-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--sage);margin-bottom:3px}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--forest);line-height:1.1}
+.stat-sub{font-size:10px;color:var(--lgray);margin-top:2px}
+
+/* ── COMMISSION TABLE ── */
+.comm-table{width:100%;border-collapse:collapse;font-size:12px;border-radius:var(--r8);overflow:hidden;box-shadow:var(--shadow-sm)}
+.comm-table th{background:var(--forest2);color:var(--white);padding:9px 14px;text-align:left;font-weight:600;font-size:11px}
+.comm-table td{padding:9px 14px;border-bottom:1px solid rgba(26,92,42,0.07)}
+.comm-table tr:nth-child(even) td{background:rgba(26,92,42,0.025)}
+.comm-table tr.active-tier td{background:#FEF3C7;font-weight:700;color:#92400E}
+
+/* ── DISCIPLINES ── */
+.disc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.disc-grid{grid-template-columns:1fr}}
+.disc-box{
+  border:2px dashed rgba(26,92,42,0.18);
+  border-radius:var(--r12);
+  padding:16px;
+  background:var(--cream);
+  transition:border-color .2s,background .2s;
+}
+.disc-box:focus-within{border-color:var(--sage);border-style:solid;background:var(--white)}
+.disc-num{
+  font-size:9px;font-weight:700;text-transform:uppercase;
+  letter-spacing:1.2px;color:var(--gold);margin-bottom:8px;
+}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.chip{
+  padding:3px 10px;
+  background:var(--white);
+  border:1px solid rgba(26,92,42,0.18);
+  border-radius:20px;
+  font-size:11px;color:var(--forest);
+  cursor:pointer;transition:all .15s;line-height:1.5;
+}
+.chip:hover{background:var(--forest);color:var(--white);border-color:var(--forest)}
+
+/* ── IMPROVEMENTS ── */
+.imp-card{
+  background:var(--cream);
+  border-radius:var(--r12);
+  padding:18px 20px;
+  margin-bottom:14px;
+  border:1px solid rgba(26,92,42,0.08);
+  transition:box-shadow .2s;
+}
+.imp-card:focus-within{box-shadow:0 0 0 2px var(--sage)}
+.imp-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:16px;font-weight:700;color:var(--forest);
+  margin-bottom:10px;
+}
+
+/* ── AI PANEL ── */
+.ai-panel{
+  background:linear-gradient(135deg,#f0fdf4,#dbeafe);
+  border:1px solid rgba(74,124,89,0.25);
+  border-radius:var(--r12);
+  padding:18px 20px;
+  margin-top:16px;
+}
+.ai-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.ai-badge{
+  display:flex;align-items:center;gap:6px;
+  background:var(--forest);
+  color:var(--white);
+  border-radius:20px;
+  padding:4px 12px;
+  font-size:11px;font-weight:700;
+  letter-spacing:.3px;
+}
+.ai-title{font-weight:700;color:var(--forest);font-size:13px}
+.ai-sub{font-size:11px;color:var(--sage)}
+.ai-body{
+  font-size:13px;color:#1A3A22;
+  line-height:1.8;white-space:pre-line;
+  background:rgba(255,255,255,0.6);
+  border-radius:var(--r8);
+  padding:12px 14px;
+  margin-top:8px;
+  border:1px solid rgba(26,92,42,0.1);
+}
+.ai-body.loading-anim{
+  color:var(--sage);font-style:italic;
+  animation:pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.include-row{
+  display:flex;align-items:center;gap:8px;
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid rgba(26,92,42,0.1);
+}
+.include-row input[type=checkbox]{width:15px;height:15px;accent-color:var(--forest);cursor:pointer}
+.include-row label{
+  font-size:12px;color:var(--forest);font-weight:600;
+  cursor:pointer;text-transform:none;letter-spacing:0;
+}
+
+/* ── PLAN PREVIEW ── */
+.plan-preview{
+  background:var(--white);
+  border:2px solid var(--forest);
+  border-radius:var(--r16);
+  overflow:hidden;
+  margin-top:8px;
+  box-shadow:var(--shadow-lg);
+}
+.plan-head{
+  background:var(--forest2);
+  padding:22px 28px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:10px;
+}
+.plan-head-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;font-weight:700;color:var(--white);
+}
+.plan-head-sub{font-size:11px;color:var(--gold);opacity:.85;margin-top:2px}
+.plan-body{padding:28px}
+.champion-block{
+  background:var(--forest);
+  border-radius:var(--r12);
+  padding:22px 28px;
+  text-align:center;
+  color:var(--white);
+  margin-bottom:24px;
+  border:2px solid var(--gold);
+  position:relative;overflow:hidden;
+}
+.champion-block::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 30% 50%,rgba(200,164,74,0.15),transparent 60%),
+             radial-gradient(ellipse at 70% 50%,rgba(200,164,74,0.1),transparent 60%);
+}
+.champion-label{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.champion-income{
+  font-family:'Cormorant Garamond',serif;
+  font-size:52px;font-weight:700;color:var(--gold);
+  line-height:1;
+}
+.champion-year{font-size:13px;opacity:.45;margin-top:6px}
+
+.psection{margin-bottom:24px}
+.psection-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:14px;font-weight:700;color:var(--forest);
+  text-transform:uppercase;letter-spacing:.6px;
+  border-bottom:2px solid #E8F5E9;
+  padding-bottom:7px;margin-bottom:14px;
+}
+.kpi-row{display:flex;flex-wrap:wrap;gap:8px}
+.kpi{
+  flex:1;min-width:80px;
+  background:#E8F5E9;border-radius:var(--r8);
+  padding:10px 12px;text-align:center;
+}
+.kpi-val{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:var(--forest)}
+.kpi-lbl{font-size:9px;color:var(--sage);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-top:1px}
+
+.disc-plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.disc-plan-grid{grid-template-columns:1fr}}
+.disc-plan-item{
+  background:var(--cream);border-radius:var(--r8);
+  padding:10px 12px;
+  border-left:3px solid var(--gold);
+  font-size:12px;
+}
+.disc-plan-num{font-size:9px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+
+.imp-table{width:100%;border-collapse:collapse;font-size:12px}
+.imp-table th{background:var(--forest);color:var(--white);padding:8px 12px;text-align:left;font-weight:600;font-size:11px}
+.imp-table td{padding:8px 12px;border-bottom:1px solid rgba(26,92,42,0.07)}
+.imp-table tr:nth-child(even) td{background:rgba(26,92,42,0.02)}
+
+.sig-row{
+  display:flex;gap:32px;flex-wrap:wrap;
+  margin-top:28px;padding-top:18px;
+  border-top:1px solid rgba(26,92,42,0.1);
+}
+.sig-line{flex:1;min-width:120px}
+.sig-line-bar{height:28px;border-bottom:1.5px solid var(--dark)}
+.sig-line-lbl{font-size:9px;color:var(--gray);margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+
+/* ── EMAIL BOX ── */
+.email-box{
+  background:linear-gradient(135deg,var(--cream),#FDF8EC);
+  border:2px solid var(--gold);
+  border-radius:var(--r16);
+  padding:24px 28px;
+  margin-top:20px;
+}
+.email-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;font-weight:700;color:var(--forest);
+  margin-bottom:5px;
+}
+.email-sub{font-size:13px;color:var(--gray);margin-bottom:18px;line-height:1.5}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:10px 22px;
+  border-radius:var(--r8);border:none;
+  font-family:'Outfit',sans-serif;font-weight:600;font-size:13px;
+  cursor:pointer;transition:all .2s;
+  text-decoration:none;
+}
+.btn-primary{background:var(--forest);color:var(--white)}
+.btn-primary:hover{background:var(--sage);transform:translateY(-1px);box-shadow:0 4px 14px rgba(26,92,42,0.25)}
+.btn-gold{background:var(--gold);color:var(--white)}
+.btn-gold:hover{background:var(--gold2);transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--forest);border:2px solid var(--forest)}
+.btn-outline:hover{background:var(--forest);color:var(--white)}
+.btn-sm{padding:7px 15px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;align-items:center}
+
+/* ── ALERTS ── */
+.alert{
+  display:flex;gap:9px;align-items:flex-start;
+  padding:12px 15px;border-radius:var(--r8);
+  font-size:13px;line-height:1.5;margin-bottom:14px;
+}
+.alert-info{background:#EFF6FF;border-left:3px solid #3B82F6;color:#1E40AF}
+.alert-ok{background:#F0FDF4;border-left:3px solid #22C55E;color:#166534}
+.alert-warn{background:#FFFBEB;border-left:3px solid #F59E0B;color:#92400E}
+
+.explain-box{
+  background:#F0F9FF;border:1px solid #BAE6FD;
+  border-radius:var(--r8);padding:13px 16px;
+  margin-bottom:14px;font-size:13px;line-height:1.7;color:#0C4A6E;
+}
+.explain-box strong{color:#0369A1}
+.code-line{
+  background:#E0F2FE;border-radius:5px;
+  padding:4px 9px;margin-top:5px;
+  font-size:11px;font-family:monospace;color:#0C4A6E;display:block;
+}
+
+/* ── RESOURCES ── */
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.res-grid{grid-template-columns:1fr}}
+.res-card{
+  display:flex;gap:12px;align-items:flex-start;
+  padding:14px 16px;
+  background:var(--cream);
+  border-radius:var(--r12);
+  border:1px solid rgba(26,92,42,0.1);
+  text-decoration:none;color:inherit;
+  transition:all .2s;
+}
+.res-card:hover{border-color:var(--sage);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.res-card.featured{border-color:var(--gold);background:#FDF8EC}
+.res-ico{font-size:22px;flex-shrink:0;margin-top:1px}
+.res-name{font-weight:700;font-size:13px;color:var(--forest);margin-bottom:2px}
+.res-desc{font-size:11px;color:var(--gray);line-height:1.5}
+.res-tag{
+  display:inline-block;
+  background:#E8F5E9;color:var(--forest);
+  font-size:9px;font-weight:700;
+  padding:2px 8px;border-radius:10px;
+  margin-top:5px;letter-spacing:.4px;text-transform:uppercase;
+}
+.res-card.featured .res-tag{background:var(--gold);color:var(--white)}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:rgba(26,92,42,0.08);margin:20px 0}
+
+/* ── PRINT ── */
+@media print{
+  .topbar,.tab-nav,.no-print{display:none!important}
+  .print-only{display:block!important}
+  body{background:var(--white)}
+  .shell,.content{padding:0;max-width:100%}
+  .tab-panel{display:block!important}
+  .card{box-shadow:none;break-inside:avoid;border:1px solid #ddd;margin-bottom:12px}
+  .plan-preview{border:1px solid #333}
+  .champion-block,.plan-head{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .addendum{break-before:page;padding-top:16px}
+  .content{padding:0 16px}
+}
+.print-only{display:none}
+
+/* ── PROFILE PAGE HERO ── */
+.hero-welcome{
+  background:linear-gradient(135deg,var(--forest2),var(--forest));
+  border-radius:var(--r16);
+  padding:32px 36px;
+  color:var(--white);
+  margin-bottom:20px;
+  position:relative;overflow:hidden;
+}
+.hero-welcome::before{
+  content:'🏡';
+  position:absolute;right:32px;top:50%;transform:translateY(-50%);
+  font-size:80px;opacity:.08;
+  pointer-events:none;
+}
+.hero-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:30px;font-weight:700;line-height:1.2;
+  margin-bottom:8px;
+}
+.hero-title span{color:var(--gold)}
+.hero-text{font-size:14px;opacity:.75;line-height:1.7;max-width:520px}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(26,92,42,0.2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(26,92,42,0.4)}
+
+/* ── Ask coach ── */
+.ask-row{display:flex;gap:10px;margin-top:4px}
+.ask-row input{flex:1}
+.ask-result{
+  background:rgba(255,255,255,0.7);
+  border:1px solid rgba(26,92,42,0.12);
+  border-radius:var(--r8);
+  padding:13px 15px;
+  margin-top:10px;
+  font-size:13px;color:#1A3A22;
+  line-height:1.8;white-space:pre-line;
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- TOP BAR -->
+<header class="topbar no-print">
+  <div class="topbar-brand">
+    <div>
+      <div class="topbar-logo">Northeast <span>Financial</span></div>
+      <div class="topbar-sub">Loan Officer Business Plan Builder</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="save-badge" id="saveBadge">
+      <span id="saveDot">●</span> <span id="saveText">Auto-saving</span>
+    </div>
+    <button class="btn btn-sm btn-gold no-print" onclick="window.print()">🖨️ Print</button>
+  </div>
+</header>
+
+
+<!-- TAB NAV -->
+<nav class="tab-nav no-print" id="tabNav">
+  <button class="tab-btn active" onclick="setTab(0)" data-tab="0"><span class="tab-ico">🧭</span> My Profile</button>
+  <button class="tab-btn" onclick="setTab(1)" data-tab="1"><span class="tab-ico">📐</span> Numbers</button>
+  <button class="tab-btn" onclick="setTab(2)" data-tab="2"><span class="tab-ico">💪</span> Disciplines</button>
+  <button class="tab-btn" onclick="setTab(3)" data-tab="3"><span class="tab-ico">🎯</span> Improvements</button>
+  <button class="tab-btn" onclick="setTab(4)" data-tab="4"><span class="tab-ico">📋</span> Your Plan</button>
+  <button class="tab-btn" onclick="setTab(5)" data-tab="5"><span class="tab-ico">🔗</span> Resources</button>
+</nav>
+
+<main class="content">
+
+<!-- ════════════════════ TAB 0: PROFILE ════════════════════ -->
+<section class="tab-panel active" id="tab0">
+  <div class="hero-welcome no-print">
+    <div class="hero-title">Build Your <span>Champion's Plan</span></div>
+    <div class="hero-text">Answer a few questions so your AI coach can give you personalized, specific advice — not generic tips. Your answers shape every AI recommendation throughout the tool. Your work saves automatically.</div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Your Loan Officer Profile</div>
+      <div class="card-sub">This information personalizes all AI coaching throughout the tool.</div>
+    </div>
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="field"><label>First Name</label><input type="text" id="p_firstName" placeholder="Jane" oninput="save()"/></div>
+      <div class="field"><label>Last Name</label><input type="text" id="p_lastName" placeholder="Smith" oninput="save()"/></div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Experience Level</label>
+        <select id="p_exp" onchange="save()">
+          <option value="">Select…</option>
+          <option>Brand new (0–6 months)</option>
+          <option>Getting started (6–18 months)</option>
+          <option>Building momentum (2–4 years)</option>
+          <option>Established producer (5–10 years)</option>
+          <option>Veteran (10+ years)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>LO Style</label>
+        <select id="p_style" onchange="save()">
+          <option value="">Select…</option>
+          <option>Relationship-driven (Realtor referrals)</option>
+          <option>Database/repeat business focused</option>
+          <option>Digital/online lead focused</option>
+          <option>Builder/new construction specialist</option>
+          <option>Mixed/balanced approach</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Primary Motivation</label>
+        <select id="p_motiv" onchange="save()">
+          <option value="">Select…</option>
+          <option>Financial freedom and income goals</option>
+          <option>Helping families achieve homeownership</option>
+          <option>Recognition and being the best</option>
+          <option>Flexibility and work-life balance</option>
+          <option>Building a long-term business/brand</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Sales Ability</label>
+        <select id="p_sales" onchange="save()">
+          <option value="">Select…</option>
+          <option>Beginner — still learning how to sell</option>
+          <option>Developing — getting more comfortable</option>
+          <option>Competent — can close deals consistently</option>
+          <option>Strong — natural salesperson</option>
+          <option>Expert — top performer mindset</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Primary Market</label>
+        <select id="p_market" onchange="save()">
+          <option value="">Select…</option>
+          <option>Suburban / residential purchase</option>
+          <option>Urban / high-cost market</option>
+          <option>Rural / USDA market</option>
+          <option>First-time homebuyer focused</option>
+          <option>Move-up / luxury market</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Loans Closed Last 12 Months <span class="hint">(0 if new)</span></label>
+        <input type="number" id="p_vol" placeholder="e.g. 24" oninput="save()"/>
+      </div>
+      <div class="field" style="grid-column:1/-1">
+        <label>Biggest Challenge Right Now</label>
+        <select id="p_challenge" onchange="save()">
+          <option value="">Select…</option>
+          <option>Not enough leads or prospects</option>
+          <option>Difficulty converting leads to applications</option>
+          <option>Building realtor referral partnerships</option>
+          <option>Managing my pipeline and staying organized</option>
+          <option>Lack of product knowledge or confidence</option>
+          <option>Time management and staying consistent</option>
+          <option>Dealing with a slow market / rate environment</option>
+          <option>Scaling beyond my current production level</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-gold" onclick="setTab(1)">Continue to Numbers →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ TAB 1: NUMBERS ════════════════════ -->
+<section class="tab-panel" id="tab1">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">👤 Loan Officer Info</div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>Plan Year</label><input type="number" id="n_year" value="2026" oninput="calc();save()"/></div>
+      <div class="field"><label>Refi Mix % <span class="hint">prior year</span></label><input type="number" id="n_refi" placeholder="25" oninput="save()"/></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">💰 Income & Production Targets</div>
+      <div class="card-sub">Enter your goals — commission is auto-calculated from the rate table below.</div>
+    </div>
+
+    <!-- Commission reference table -->
+    <div style="background:#FFF8E1;border:2px solid #F59E0B;border-radius:var(--r12);padding:16px 18px;margin-bottom:20px">
+      <div style="font-weight:700;font-size:11px;color:#92400E;text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px">⚠️ NE Financial Commission Rate Reference</div>
+      <table class="comm-table" id="commTable">
+        <thead><tr><th>Annual Income Goal</th><th>Commission Rate</th></tr></thead>
+        <tbody>
+          <tr data-lo="0" data-hi="60000"><td>Up to $60,000</td><td>1.0%</td></tr>
+          <tr data-lo="60001" data-hi="107000"><td>$60,001 – $107,000</td><td>1.2%</td></tr>
+          <tr data-lo="107001" data-hi="156000"><td>$108,000 – $156,000</td><td>1.3%</td></tr>
+          <tr data-lo="156001" data-hi="179000"><td>$157,000 – $179,000</td><td>1.4%</td></tr>
+          <tr data-lo="179001" data-hi="999999999"><td>$180,000+</td><td>1.5%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:14px">
+      <div class="field"><label>Desired Annual Income ($)</label><input type="number" id="n_income" placeholder="250000" oninput="calc();save()"/></div>
+      <div class="field"><label>Average Loan Amount ($)</label><input type="number" id="n_loan" placeholder="380000" oninput="calc();save()"/></div>
+    </div>
+    <div style="display:flex;justify-content:center;margin-bottom:18px">
+      <div class="field" style="width:55%;min-width:200px">
+        <label>Avg Commission Per Loan <span class="hint">auto-calculated</span></label>
+        <input type="number" id="n_comm" readonly style="background:#f0fdf4;border-color:#86efac;color:var(--forest);font-weight:700;font-size:15px;cursor:default"/>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="explain-box">
+      <strong>📘 Funding-to-Application Rate</strong> — the % of loans submitted to a lender that close and fund.
+      <span class="code-line">Example: 10 submissions → 9 fund → 90% funding rate · Industry target: 85–95%</span>
+    </div>
+    <div class="field" style="margin-bottom:20px">
+      <label>Funding-to-Application Rate: <span id="frLabel" style="font-size:15px;font-weight:700;color:var(--forest);letter-spacing:0;text-transform:none">90%</span></label>
+      <div class="range-row">
+        <input type="range" id="n_fr" min="50" max="100" value="90" oninput="calc();save()"/>
+        <div class="range-val" id="frVal">90%</div>
+      </div>
+      <div id="frAlert" style="margin-top:6px"></div>
+    </div>
+    <div class="explain-box">
+      <strong>📘 Pre-Qual to Application Rate</strong> — the % of pre-qualified borrowers who submit a full application.
+      <span class="code-line">Example: 10 pre-quals → 5 apply → 50% PQ rate · Industry average: 40–60%</span>
+    </div>
+    <div class="field">
+      <label>Pre-Qual → Application Rate: <span id="prLabel" style="font-size:15px;font-weight:700;color:var(--forest);letter-spacing:0;text-transform:none">50%</span></label>
+      <div class="range-row">
+        <input type="range" id="n_pr" min="10" max="100" value="50" oninput="calc();save()"/>
+        <div class="range-val" id="prVal">50%</div>
+      </div>
+      <div id="prAlert" style="margin-top:6px"></div>
+    </div>
+  </div>
+
+  <!-- Calculated targets -->
+  <div class="card" id="statsCard" style="display:none">
+    <div class="card-header">
+      <div class="card-title">📐 Your Calculated Targets</div>
+      <div class="card-sub">Exact activity levels required to hit your income goal.</div>
+    </div>
+    <div class="stat-grid" id="statGrid"></div>
+
+    <!-- AI for numbers -->
+    <div class="ai-panel" id="aiNumbers">
+      <div class="ai-header">
+        <div class="ai-badge">🤖 AI Coach</div>
+        <div>
+          <div class="ai-title">Business Numbers Analysis</div>
+          <div class="ai-sub">Personalized coaching based on your specific targets</div>
+        </div>
+        <button class="btn btn-sm btn-primary" style="margin-left:auto" id="btnAiNumbers" onclick="getAiNumbers()">✨ Get Coaching</button>
+      </div>
+      <div id="aiNumbersResult" style="display:none">
+        <div class="ai-body" id="aiNumbersText"></div>
+        <div class="include-row">
+          <input type="checkbox" id="inclNumbers" onchange="save()"/>
+          <label for="inclNumbers">🖨️ Include this coaching in my emailed / printed plan</label>
+        </div>
+      </div>
+      <div style="font-size:13px;color:var(--gray)" id="aiNumbersHint">Click "Get Coaching" for AI-powered advice tailored to your exact goals.</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="setTab(0)">← Back</button>
+      <button class="btn btn-gold" onclick="setTab(2)">Next: Disciplines →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ TAB 2: DISCIPLINES ════════════════════ -->
+<section class="tab-panel" id="tab2">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">💪 Master The 6 Disciplines</div>
+      <div class="card-sub">Define 6 specific, measurable non-negotiable activities — weekly or monthly. Click any suggestion chip to auto-fill, or type your own.</div>
+    </div>
+    <div class="alert alert-info"><span>💡</span><span>Every discipline must be <strong>SMART</strong>: Specific, Measurable, Achievable, Relevant, Time-bound. Include an exact number and frequency.</span></div>
+    <div class="disc-grid" id="discGrid"></div>
+
+    <div class="ai-panel" id="aiDisc">
+      <div class="ai-header">
+        <div class="ai-badge">🤖 AI Coach</div>
+        <div>
+          <div class="ai-title">Generate Custom Discipline Ideas</div>
+          <div class="ai-sub">Tailored to your numbers and profile — click any result chip to use it</div>
+        </div>
+        <button class="btn btn-sm btn-primary" style="margin-left:auto" id="btnAiDisc" onclick="getAiDisc()">✨ Generate Ideas</button>
+      </div>
+      <div id="aiDiscResult" style="display:none">
+        <div class="chips" id="aiDiscChips" style="margin-bottom:10px"></div>
+        <div class="ai-body" id="aiDiscText"></div>
+        <div class="include-row">
+          <input type="checkbox" id="inclDisc" onchange="save()"/>
+          <label for="inclDisc">🖨️ Include this coaching in my emailed / printed plan</label>
+        </div>
+      </div>
+      <div style="font-size:13px;color:var(--gray)" id="aiDiscHint">Click to generate discipline ideas tailored to your specific goals.</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="setTab(1)">← Back</button>
+      <button class="btn btn-gold" onclick="setTab(3)">Next: Improvements →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ TAB 3: IMPROVEMENTS ════════════════════ -->
+<section class="tab-panel" id="tab3">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🎯 Identify 5 Improvements</div>
+      <div class="card-sub">List 5 key areas you'll develop this year. Set a target date and generate an AI action plan for each one.</div>
+    </div>
+    <div id="impContainer"></div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="setTab(2)">← Back</button>
+      <button class="btn btn-gold" onclick="setTab(4)">Next: View Your Plan →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ TAB 4: PLAN ════════════════════ -->
+<section class="tab-panel" id="tab4">
+
+  <!-- Print options -->
+  <div class="card no-print" style="background:linear-gradient(135deg,var(--cream),#FDF8EC);border:1px solid var(--gold)">
+    <div class="card-title" style="margin-bottom:10px">🖨️ Print Options</div>
+    <div style="font-size:12px;color:var(--gray);margin-bottom:12px">Choose which AI coaching sections to include when you print or email your plan.</div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px" id="printToggles"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <!-- Plan preview -->
+  <div class="plan-preview" id="planPreview"></div>
+
+  <!-- Addenda (print-included AI sections) -->
+  <div id="addendaContainer"></div>
+
+  <!-- Email box -->
+  <div class="email-box no-print">
+    <div class="email-title">📧 Email Your Business Plan</div>
+    <div class="email-sub">Send your complete business plan — including all AI coaching you've selected — to yourself and your manager or coach.</div>
+    <div class="grid-2" style="margin-bottom:14px">
+      <div class="field"><label>Your Email (CC yourself)</label><input type="email" id="emailSelf" placeholder="you@northeastfinancial.com"/></div>
+      <div class="field"><label>Manager / Coach Email</label><input type="email" id="emailManager" placeholder="manager@northeastfinancial.com"/></div>
+    </div>
+    <div class="field" style="margin-bottom:14px">
+      <label>Personal Note <span class="hint">optional — included in email</span></label>
+      <textarea id="emailNote" rows="2" placeholder="Add any context, questions, or notes for your manager…"></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-gold" onclick="sendEmail()">📤 Open Email to Send</button>
+      <button class="btn btn-outline" onclick="copyPlanText()">📋 Copy Plan to Clipboard</button>
+    </div>
+    <div style="font-size:11px;color:var(--lgray);margin-top:10px">Opens your email app with your full plan pre-filled. Click Send in your email client to deliver it.</div>
+  </div>
+
+  <div class="btn-row no-print">
+    <button class="btn btn-outline" onclick="setTab(3)">← Back</button>
+    <button class="btn btn-primary" onclick="setTab(5)">Explore Resources →</button>
+  </div>
+</section>
+
+<!-- ════════════════════ TAB 5: RESOURCES ════════════════════ -->
+<section class="tab-panel" id="tab5">
+  <div class="card">
+    <div class="card-title" style="margin-bottom:4px">⭐ Northeast Financial Tools</div>
+    <div class="card-sub" style="margin-bottom:16px">Available to all NE Financial loan officers — use these every week.</div>
+    <div class="res-grid">
+      <a class="res-card featured" href="https://retr.app" target="_blank"><div class="res-ico">🏠</div><div><div class="res-name">RETR</div><div class="res-desc">Research Realtor partners, track referral relationships, and analyze agent production data.</div><div class="res-tag">⭐ NE Tool — Realtor Intel</div></div></a>
+      <a class="res-card featured" href="https://myhomeiq.com" target="_blank"><div class="res-ico">📊</div><div><div class="res-name">MyHomeIQ</div><div class="res-desc">Show clients home equity position, monitor rate alerts, identify refi opportunities.</div><div class="res-tag">⭐ NE Tool — Client Equity</div></div></a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title" style="margin-bottom:16px">🔗 Industry Tools & Resources</div>
+    <div class="res-grid">
+      <a class="res-card" href="https://ffiec.cfpb.gov/data-browser/" target="_blank"><div class="res-ico">📈</div><div><div class="res-name">HMDA Data Explorer</div><div class="res-desc">Explore local mortgage market data, origination trends, and competitive intel.</div><div class="res-tag">Market Intel</div></div></a>
+      <a class="res-card" href="https://www.freddiemac.com/pmms" target="_blank"><div class="res-ico">🏡</div><div><div class="res-name">Freddie Mac Rate Survey</div><div class="res-desc">Weekly average mortgage rates to inform client conversations.</div><div class="res-tag">Rate Intel</div></div></a>
+      <a class="res-card" href="https://www.nar.realtor/research-and-statistics" target="_blank"><div class="res-ico">📉</div><div><div class="res-name">NAR Housing Statistics</div><div class="res-desc">Monthly existing home sales, median prices & inventory data.</div><div class="res-tag">Market Data</div></div></a>
+      <a class="res-card" href="https://www.realtor.com/realestateagents/" target="_blank"><div class="res-ico">🤝</div><div><div class="res-name">Realtor.com Agent Finder</div><div class="res-desc">Find top producing agents in your market for referral partnerships.</div><div class="res-tag">Referral Partners</div></div></a>
+      <a class="res-card" href="https://www.mba.org" target="_blank"><div class="res-ico">📚</div><div><div class="res-name">Mortgage Bankers Assoc.</div><div class="res-desc">Industry forecasts, CE credits, and advocacy updates.</div><div class="res-tag">Education</div></div></a>
+      <a class="res-card" href="https://www.housingwire.com" target="_blank"><div class="res-ico">📰</div><div><div class="res-name">HousingWire</div><div class="res-desc">Daily mortgage industry news, rate analysis & market commentary.</div><div class="res-tag">News</div></div></a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title" style="margin-bottom:4px">🤖 Ask Your AI Coach</div>
+    <div class="card-sub" style="margin-bottom:16px">Ask anything about growing your business — instant, personalized coaching.</div>
+    <div class="ask-row">
+      <input type="text" id="askQ" placeholder="e.g. How do I build stronger Realtor relationships?" onkeydown="if(event.key==='Enter')askCoach()"/>
+      <button class="btn btn-primary" onclick="askCoach()" id="askBtn">Ask →</button>
+    </div>
+    <div id="askResult" style="display:none" class="ask-result"></div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────
+const STORAGE_KEY = 'ne_lo_plan_v2';
+const DISC_SUGG = [
+  ['Make 10 prospecting calls every Monday before 10am','Send 1 personal video to 5 past clients every week','Block 2 hours every Friday for database follow-up','Schedule a weekly team huddle every Monday at 8am'],
+  ['Send 1 market update email to full database every Tuesday','Post 1 homebuyer tip on social media every Wednesday','Mail 1 handwritten note to a past client every week','Text 3 past clients each Monday just to check in'],
+  ['Schedule 2 Realtor coffee meetings each week','Attend 1 open house per week to meet new agents','Drop off 1 co-branded gift at a top Realtor\'s office weekly','Call 3 Realtors every Tuesday morning before 9am'],
+  ['Post 3 educational videos/reels on social media per week','Write 1 blog post or email newsletter per month','Record 1 client testimonial video per funded loan','Go live on Facebook/Instagram once per week'],
+  ['Ask every funded borrower for 2 referral names at closing','Send a congrats anniversary card to all past clients','Follow up with every pre-qual who went silent after 30 days','Call every client 3 days after closing to check in'],
+  ['Review pipeline with processor every Thursday at 2pm','Update all CRM notes within 24 hours of every call','Complete CE credits 90 days before license renewal','Review your numbers dashboard every Monday morning'],
+];
+const IMP_SUGG = [
+  ['Build a structured Realtor referral partner program using RETR','Develop a top-25 Realtor target list and outreach plan','Create a buyer seminar series with 2 key agent partners'],
+  ['Use MyHomeIQ to identify refi/equity opportunities in database','Set up automated rate-alert emails for all past clients','Build a 90-day post-close follow-up sequence in CRM'],
+  ['Improve social media presence with a consistent content plan','Launch a monthly email newsletter to my full database','Build a personal brand video series on YouTube/Instagram'],
+  ['Complete FHA/VA specialty certification to expand loan options','Develop a first-time homebuyer workshop curriculum','Build expertise in one underserved niche (USDA, jumbo, etc.)'],
+  ['Complete MBA mortgage professional certification','Read one industry book per quarter and apply key lessons','Partner with a coach or mentor for monthly accountability sessions'],
+];
+
+// ── STATE ────────────────────────────────────────────────────
+let state = {
+  // profile
+  firstName:'', lastName:'', exp:'', style:'', motiv:'', sales:'', market:'', vol:'', challenge:'',
+  // numbers
+  year: new Date().getFullYear()+1,
+  income:'', loan:'', comm:'', fr:90, pr:50, refi:'',
+  // disciplines (6 strings)
+  disciplines:['','','','','',''],
+  // improvements (5 objects)
+  improvements:[
+    {area:'',date:'',ai:'',incl:false},
+    {area:'',date:'',ai:'',incl:false},
+    {area:'',date:'',ai:'',incl:false},
+    {area:'',date:'',ai:'',incl:false},
+    {area:'',date:'',ai:'',incl:false},
+  ],
+  // AI results
+  aiNumbers:'', aiNumbersIncl:false,
+  aiDisc:'',    aiDiscIncl:false,
+};
+
+// ── SAVE / LOAD ──────────────────────────────────────────────
+let saveTimer;
+function save() {
+  readFormIntoState();
+  setBadge('saving');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      setBadge('saved');
+      setTimeout(()=>setBadge('idle'),2500);
+    } catch(e){ setBadge('idle'); }
+  }, 1200);
+}
+function setBadge(s){
+  const b = document.getElementById('saveBadge');
+  const t = document.getElementById('saveText');
+  if(!b) return;
+  b.className = 'save-badge' + (s==='saving'?' saving':s==='saved'?' saved':'');
+  t.textContent = s==='saving'?'Saving…':s==='saved'?'Saved ✓':'Auto-saving';
+}
+function loadState(){
+  try {
+    const d = localStorage.getItem(STORAGE_KEY);
+    if(d) state = {...state, ...JSON.parse(d)};
+    // Ensure arrays are correct length
+    if(!state.disciplines || state.disciplines.length!==6) state.disciplines=['','','','','',''];
+    if(!state.improvements || state.improvements.length!==5)
+      state.improvements=[0,1,2,3,4].map(i=>state.improvements?.[i]||{area:'',date:'',ai:'',incl:false});
+  } catch(e){}
+}
+function readFormIntoState(){
+  const g = id => { const el=document.getElementById(id); return el?el.value:''; };
+  const gc = id => { const el=document.getElementById(id); return el?el.checked:false; };
+  state.firstName = g('p_firstName'); state.lastName = g('p_lastName');
+  state.exp = g('p_exp'); state.style = g('p_style'); state.motiv = g('p_motiv');
+  state.sales = g('p_sales'); state.market = g('p_market'); state.vol = g('p_vol');
+  state.challenge = g('p_challenge');
+  state.year = g('n_year')||new Date().getFullYear()+1;
+  state.income = g('n_income'); state.loan = g('n_loan');
+  state.refi = g('n_refi');
+  state.fr = parseInt(g('n_fr'))||90;
+  state.pr = parseInt(g('n_pr'))||50;
+  // disciplines
+  for(let i=0;i<6;i++) state.disciplines[i] = g('disc_'+i);
+  // improvements
+  for(let i=0;i<5;i++){
+    state.improvements[i].area = g('imp_area_'+i);
+    state.improvements[i].date = g('imp_date_'+i);
+    state.improvements[i].incl = gc('imp_incl_'+i);
+  }
+  state.aiNumbersIncl = gc('inclNumbers');
+  state.aiDiscIncl    = gc('inclDisc');
+}
+function fillFormFromState(){
+  const s = id => { const el=document.getElementById(id); if(el) el.value=state[id.replace('p_','').replace('n_','')]||''; };
+  const sv = (id,val) => { const el=document.getElementById(id); if(el) el.value=val||''; };
+  const sc = (id,val) => { const el=document.getElementById(id); if(el) el.checked=!!val; };
+  sv('p_firstName',state.firstName); sv('p_lastName',state.lastName);
+  sv('p_exp',state.exp); sv('p_style',state.style); sv('p_motiv',state.motiv);
+  sv('p_sales',state.sales); sv('p_market',state.market); sv('p_vol',state.vol);
+  sv('p_challenge',state.challenge);
+  sv('n_year',state.year); sv('n_income',state.income); sv('n_loan',state.loan);
+  sv('n_refi',state.refi);
+  sv('n_fr',state.fr); sv('n_pr',state.pr);
+  for(let i=0;i<6;i++) sv('disc_'+i, state.disciplines[i]);
+  for(let i=0;i<5;i++){
+    sv('imp_area_'+i, state.improvements[i].area);
+    sv('imp_date_'+i, state.improvements[i].date);
+    sc('imp_incl_'+i, state.improvements[i].incl);
+    if(state.improvements[i].ai) showImpAI(i, state.improvements[i].ai);
+  }
+  sc('inclNumbers', state.aiNumbersIncl);
+  sc('inclDisc',    state.aiDiscIncl);
+  if(state.aiNumbers) showAiNumbers(state.aiNumbers);
+  if(state.aiDisc)    showAiDisc(state.aiDisc);
+  calc();
+}
+
+// ── TABS ─────────────────────────────────────────────────────
+function setTab(n){
+  document.querySelectorAll('.tab-panel').forEach((p,i)=>{
+    p.classList.toggle('active', i===n);
+  });
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    b.classList.toggle('active', parseInt(b.dataset.tab)===n);
+  });
+  if(n===4) renderPlan();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── CALC ─────────────────────────────────────────────────────
+function commRate(inc){
+  const n=parseFloat(inc)||0;
+  if(n<=60000)  return 0.010;
+  if(n<=107000) return 0.012;
+  if(n<=156000) return 0.013;
+  if(n<=179000) return 0.014;
+  return 0.015;
+}
+function fmt(n, pre='$'){
+  if(!n && n!==0) return '—';
+  return pre + Number(n).toLocaleString('en-US',{maximumFractionDigits:0});
+}
+function calc(){
+  const inc  = parseFloat(document.getElementById('n_income')?.value)||0;
+  const loan = parseFloat(document.getElementById('n_loan')?.value)||0;
+  const fr   = parseInt(document.getElementById('n_fr')?.value)||90;
+  const pr   = parseInt(document.getElementById('n_pr')?.value)||50;
+  const frEl = document.getElementById('frVal'), prEl = document.getElementById('prVal');
+  const frLb = document.getElementById('frLabel'), prLb = document.getElementById('prLabel');
+  if(frEl) frEl.textContent = fr+'%';
+  if(prEl) prEl.textContent = pr+'%';
+  if(frLb) frLb.textContent = fr+'%';
+  if(prLb) prLb.textContent = pr+'%';
+
+  // Highlight active comm tier
+  document.querySelectorAll('#commTable tbody tr').forEach(tr=>{
+    const lo=parseInt(tr.dataset.lo), hi=parseInt(tr.dataset.hi);
+    tr.classList.toggle('active-tier', inc>=lo && inc<=hi);
+  });
+
+  // Auto-calc comm
+  if(inc && loan){
+    const rate = commRate(inc);
+    const comm = Math.round(loan * rate);
+    const el = document.getElementById('n_comm');
+    if(el) el.value = comm;
+    state.comm = comm;
+  }
+
+  // Alerts
+  const frA = document.getElementById('frAlert');
+  if(frA){
+    if(fr<80) frA.innerHTML='<div class="alert alert-warn"><span>⚠️</span><span>Below 80% — focus on deeper borrower pre-qualification before submitting.</span></div>';
+    else if(fr>=95) frA.innerHTML='<div class="alert alert-ok"><span>✅</span><span>Excellent! 95%+ means a very strong submission-to-close process.</span></div>';
+    else frA.innerHTML='';
+  }
+  const prA = document.getElementById('prAlert');
+  if(prA){
+    if(pr<25) prA.innerHTML='<div class="alert alert-warn"><span>⚠️</span><span>Under 25% — work on faster follow-up and a stronger value proposition.</span></div>';
+    else if(pr>=55) prA.innerHTML='<div class="alert alert-ok"><span>✅</span><span>Strong conversion — you\'re effectively moving pre-quals to applications.</span></div>';
+    else prA.innerHTML='';
+  }
+
+  // Stats
+  const comm2 = parseFloat(document.getElementById('n_comm')?.value)||0;
+  const loansY = comm2>0 ? inc/comm2 : 0;
+  const volY   = loansY*loan;
+  const subsW  = fr>0 ? (loansY/52)/(fr/100) : 0;
+  const pqW    = pr>0 ? subsW/(pr/100) : 0;
+  const statsCard = document.getElementById('statsCard');
+  if(inc>0 && comm2>0){
+    if(statsCard) statsCard.style.display='';
+    const grid = document.getElementById('statGrid');
+    const stats = [
+      {l:'Annual Income',v:fmt(inc)},
+      {l:'Loans / Year',v:Math.ceil(loansY)},
+      {l:'Loans / Month',v:Math.ceil(loansY/12)},
+      {l:'Volume / Month',v:fmt(volY/12)},
+      {l:'Apps / Week',v:Math.ceil(subsW)},
+      {l:'PreQuals / Week',v:Math.ceil(pqW)},
+      {l:'PreQuals / Day',v:Math.ceil(pqW/5)},
+      {l:'Effective Hourly',v:fmt(inc/2080)},
+    ];
+    if(grid) grid.innerHTML = stats.map(s=>`
+      <div class="stat">
+        <div class="stat-lbl">${s.l}</div>
+        <div class="stat-val">${s.v}</div>
+      </div>`).join('');
+  } else {
+    if(statsCard) statsCard.style.display='none';
+  }
+}
+
+// ── BUILD DYNAMIC UI ─────────────────────────────────────────
+function buildDiscGrid(){
+  const grid = document.getElementById('discGrid');
+  if(!grid) return;
+  grid.innerHTML = '';
+  for(let i=0;i<6;i++){
+    const div = document.createElement('div');
+    div.className='disc-box';
+    div.innerHTML=`
+      <div class="disc-num">Discipline ${i+1}</div>
+      <textarea id="disc_${i}" placeholder="Type your discipline, or click a suggestion below…" rows="3" oninput="save()">${state.disciplines[i]||''}</textarea>
+      <div class="chips">
+        ${DISC_SUGG[i].map(s=>`<div class="chip" onclick="fillDisc(${i},'${s.replace(/'/g,'&apos;')}')">${s}</div>`).join('')}
+      </div>`;
+    grid.appendChild(div);
+  }
+}
+function fillDisc(i, txt){
+  const el = document.getElementById('disc_'+i);
+  if(el){ el.value=txt; state.disciplines[i]=txt; save(); }
+}
+
+function buildImpContainer(){
+  const c = document.getElementById('impContainer');
+  if(!c) return;
+  c.innerHTML='';
+  for(let i=0;i<5;i++){
+    const imp = state.improvements[i];
+    const div = document.createElement('div');
+    div.className='imp-card';
+    div.id=`impCard_${i}`;
+    div.innerHTML=`
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <div class="imp-num">Improvement #${i+1}</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div id="imp_incl_wrap_${i}" style="display:${imp.ai?'flex':'none'};align-items:center;gap:6px">
+            <input type="checkbox" id="imp_incl_${i}" ${imp.incl?'checked':''} onchange="save()"/>
+            <label for="imp_incl_${i}" style="font-size:12px;color:var(--forest);font-weight:600;cursor:pointer">🖨️ Include in plan</label>
+          </div>
+          <button class="btn btn-sm btn-primary" id="btnImpAI_${i}" onclick="getImpAI(${i})">🤖 AI Action Plan</button>
+        </div>
+      </div>
+      <div class="chips" style="margin-bottom:10px">
+        ${(IMP_SUGG[i]||[]).map(s=>`<div class="chip" onclick="fillImp(${i},'${s.replace(/'/g,'&apos;')}')">${s}</div>`).join('')}
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Area of Improvement</label><input type="text" id="imp_area_${i}" value="${imp.area||''}" placeholder="Describe your improvement goal…" oninput="save()"/></div>
+        <div class="field"><label>Target Date</label><input type="text" id="imp_date_${i}" value="${imp.date||''}" placeholder="e.g. March 31" oninput="save()"/></div>
+      </div>
+      <div id="impAIWrap_${i}" style="display:${imp.ai?'block':'none'}">
+        <div class="ai-panel" style="margin-top:12px">
+          <div class="ai-header" style="margin-bottom:6px">
+            <div class="ai-badge">🤖 AI</div>
+            <div class="ai-title">Action Plan — Improvement #${i+1}</div>
+          </div>
+          <div class="ai-body" id="impAIText_${i}">${imp.ai||''}</div>
+        </div>
+      </div>`;
+    c.appendChild(div);
+  }
+}
+function fillImp(i, txt){
+  const el = document.getElementById('imp_area_'+i);
+  if(el){ el.value=txt; state.improvements[i].area=txt; save(); }
+}
+function showImpAI(i, text){
+  state.improvements[i].ai = text;
+  const wrap = document.getElementById('impAIWrap_'+i);
+  const textEl = document.getElementById('impAIText_'+i);
+  const inclWrap = document.getElementById('imp_incl_wrap_'+i);
+  if(wrap) wrap.style.display='block';
+  if(textEl) textEl.textContent=text;
+  if(inclWrap) inclWrap.style.display='flex';
+}
+
+// ── PRINT TOGGLES ────────────────────────────────────────────
+function buildPrintToggles(){
+  const c = document.getElementById('printToggles');
+  if(!c) return;
+  const items = [
+    {id:'inclNumbers', label:'AI Numbers Coaching', has:!!state.aiNumbers},
+    {id:'inclDisc',    label:'AI Disciplines Coaching', has:!!state.aiDisc},
+    ...state.improvements.map((im,i)=>({id:`imp_incl_${i}`, label:`Improvement #${i+1} Action Plan`, has:!!im.ai})),
+  ];
+  c.innerHTML = items.map(it=>`
+    <label style="display:flex;align-items:center;gap:7px;font-size:13px;color:${it.has?'var(--forest)':'var(--lgray)'};font-weight:600;cursor:${it.has?'pointer':'default'}">
+      <input type="checkbox" id="pt_${it.id}" ${it.has&&(document.getElementById(it.id)?.checked)?'checked':''} ${!it.has?'disabled':''} onchange="syncToggle('${it.id}',this.checked);renderPlan()"/>
+      ${it.label} ${!it.has?'<span style="font-size:11px;font-weight:400;color:var(--lgray)">(generate first)</span>':''}
+    </label>`).join('');
+}
+function syncToggle(id, val){
+  const orig = document.getElementById(id);
+  if(orig) orig.checked=val;
+  save();
+}
+
+// ── PLAN RENDER ──────────────────────────────────────────────
+function getChecked(id){
+  const pt = document.getElementById('pt_'+id);
+  const orig = document.getElementById(id);
+  return (pt?.checked || orig?.checked) || false;
+}
+function renderPlan(){
+  buildPrintToggles();
+  const inc   = parseFloat(document.getElementById('n_income')?.value)||0;
+  const comm  = parseFloat(document.getElementById('n_comm')?.value)||0;
+  const loan  = parseFloat(document.getElementById('n_loan')?.value)||0;
+  const fr    = parseInt(document.getElementById('n_fr')?.value)||90;
+  const pr    = parseInt(document.getElementById('n_pr')?.value)||50;
+  const yr    = document.getElementById('n_year')?.value || new Date().getFullYear()+1;
+  const fn    = document.getElementById('p_firstName')?.value||'';
+  const ln    = document.getElementById('p_lastName')?.value||'';
+  const loansY = comm>0 ? inc/comm : 0;
+  const volY   = loansY*loan;
+  const subsW  = fr>0 ? (loansY/52)/(fr/100) : 0;
+  const pqW    = pr>0 ? subsW/(pr/100) : 0;
+  const discs  = state.disciplines.filter(Boolean);
+  const imps   = state.improvements.filter(im=>im.area);
+  const preview= document.getElementById('planPreview');
+
+  if(!inc||!comm){
+    preview.innerHTML='<div style="padding:40px;text-align:center;color:var(--lgray)"><div style="font-size:36px;margin-bottom:12px">📐</div><div style="font-size:14px">Complete Step 1 (Your Numbers) to generate your plan.</div><div style="margin-top:14px"><button class="btn btn-primary" onclick="setTab(1)">Go to Numbers →</button></div></div>';
+    return;
+  }
+
+  const kpis = [
+    {v:Math.ceil(pqW), l:'PreQuals/Week'},{v:Math.ceil(subsW),l:'Apps/Week'},
+    {v:Math.ceil(loansY/12),l:'Closings/Month'},{v:fmt(volY/12),l:'Volume/Month'},
+    {v:fr+'%',l:'Funding Rate'},{v:pr+'%',l:'PQ→App Rate'},
+    {v:Math.ceil(loansY),l:'Loans/Year'},{v:fmt(volY),l:'Volume/Year'},
+  ];
+
+  preview.innerHTML=`
+    <div class="plan-head">
+      <div>
+        <div class="plan-head-title">${fn||'Loan Officer'} ${ln} — Business Plan ${yr}</div>
+        <div class="plan-head-sub">NORTHEAST FINANCIAL · MORTGAGES, HOME PURCHASES & REFINANCES</div>
+      </div>
+    </div>
+    <div class="plan-body">
+      <div class="champion-block">
+        <div class="champion-label">I will earn a champion's income of</div>
+        <div class="champion-income">${fmt(inc)}</div>
+        <div class="champion-year">in ${yr}</div>
+      </div>
+
+      <div class="psection">
+        <div class="psection-title">Step 1 — Know Your Numbers</div>
+        <div class="kpi-row">${kpis.map(k=>`<div class="kpi"><div class="kpi-val">${k.v}</div><div class="kpi-lbl">${k.l}</div></div>`).join('')}</div>
+      </div>
+
+      ${discs.length?`
+      <div class="psection">
+        <div class="psection-title">Step 2 — My 6 Disciplines</div>
+        <div class="disc-plan-grid">${discs.map((d,i)=>`<div class="disc-plan-item"><div class="disc-plan-num">Discipline ${state.disciplines.indexOf(d)+1}</div>${d}</div>`).join('')}</div>
+      </div>`:''}
+
+      ${imps.length?`
+      <div class="psection">
+        <div class="psection-title">Step 3 — Improvement Projects</div>
+        <table class="imp-table">
+          <thead><tr><th>#</th><th>Area of Improvement</th><th>Target Date</th></tr></thead>
+          <tbody>${imps.map((im,i)=>`<tr><td style="font-weight:700;color:var(--forest)">${state.improvements.indexOf(im)+1}</td><td>${im.area}</td><td>${im.date||'—'}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>`:''}
+
+      <div class="sig-row">
+        ${['LO Signature','Manager/Coach Signature','Date'].map(l=>`<div class="sig-line"><div class="sig-line-bar"></div><div class="sig-line-lbl">${l}</div></div>`).join('')}
+      </div>
+    </div>`;
+
+  // Addenda
+  const addC = document.getElementById('addendaContainer');
+  let addHtml='';
+  if(getChecked('inclNumbers') && state.aiNumbers)
+    addHtml+=`<div class="card addendum"><div class="card-title" style="margin-bottom:10px">📐 Addendum A — AI Numbers Coaching</div><div style="font-size:12px;color:var(--gray);margin-bottom:10px">${fn} ${ln} · ${yr} · Income Goal: ${fmt(inc)}</div><div style="font-size:13px;line-height:1.8;white-space:pre-line;color:var(--dark)">${state.aiNumbers}</div></div>`;
+  if(getChecked('inclDisc') && state.aiDisc)
+    addHtml+=`<div class="card addendum"><div class="card-title" style="margin-bottom:10px">💪 Addendum B — AI Disciplines Coaching</div><div style="font-size:12px;color:var(--gray);margin-bottom:10px">${fn} ${ln} · ${yr}</div><div style="font-size:13px;line-height:1.8;white-space:pre-line;color:var(--dark)">${state.aiDisc}</div></div>`;
+  state.improvements.forEach((im,i)=>{
+    if(getChecked(`imp_incl_${i}`) && im.ai)
+      addHtml+=`<div class="card addendum"><div class="card-title" style="margin-bottom:10px">🎯 Addendum — Improvement #${i+1} Action Plan</div><div style="font-size:12px;color:var(--gray);margin-bottom:10px"><strong>${im.area}</strong>${im.date?` · Target: ${im.date}`:''}</div><div style="font-size:13px;line-height:1.8;white-space:pre-line;color:var(--dark)">${im.ai}</div></div>`;
+  });
+  if(addC) addC.innerHTML = addHtml ? `<div class="no-print" style="font-size:12px;color:var(--sage);font-weight:600;margin:8px 0">📎 ADDENDA — These sections will print after your plan</div>${addHtml}` : '';
+}
+
+// ── AI CALLS ─────────────────────────────────────────────────
+function profileCtx(){
+  const s = state;
+  return s.exp ? `LO PROFILE: Experience=${s.exp}, Style=${s.style}, Motivation=${s.motiv}, Sales=${s.sales}, Market=${s.market}, Volume=${s.vol}, Challenge=${s.challenge}. ` : '';
+}
+function numCtx(){
+  const inc   = parseFloat(document.getElementById('n_income')?.value)||0;
+  const comm  = parseFloat(document.getElementById('n_comm')?.value)||0;
+  const loan  = parseFloat(document.getElementById('n_loan')?.value)||0;
+  const fr    = parseInt(document.getElementById('n_fr')?.value)||90;
+  const pr    = parseInt(document.getElementById('n_pr')?.value)||50;
+  const loansY = comm>0 ? inc/comm : 0;
+  const subsW  = fr>0 ? (loansY/52)/(fr/100) : 0;
+  const pqW    = pr>0 ? subsW/(pr/100) : 0;
+  return `Income goal $${inc.toLocaleString()}, needs ${Math.ceil(loansY)} funded loans/year, ${Math.ceil(pqW)} pre-quals/week, ${Math.ceil(subsW)} apps/week, funding rate ${fr}%, PQ conversion ${pr}%.`;
+}
+
+// ── AI CALL — proxied through /api/ai serverless function ────
+async function callAI(prompt, sys){
+  const res = await fetch('/api/ai', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      system: sys || 'You are an expert mortgage industry business coach. Give concise, actionable advice in 4-5 bullet points starting with action verbs. Keep each bullet under 35 words. No markdown headers. Use • bullets.',
+      prompt: prompt
+    })
+  });
+  if(!res.ok){
+    const err = await res.json().catch(()=>({}));
+    throw new Error(err?.error || `API error ${res.status}`);
+  }
+  const d = await res.json();
+  return d.text || 'Unable to generate advice at this time.';
+}
+
+
+// ── AI CALL — direct from browser using stored key ────────────
+// Anthropic supports this with the special he
+function showAiNumbers(text){
+  state.aiNumbers = text;
+  const res = document.getElementById('aiNumbersResult');
+  const hint = document.getElementById('aiNumbersHint');
+  const textEl = document.getElementById('aiNumbersText');
+  if(res) res.style.display='block';
+  if(hint) hint.style.display='none';
+  if(textEl){ textEl.textContent=text; textEl.classList.remove('loading-anim'); }
+}
+async function getAiNumbers(){
+  const btn = document.getElementById('btnAiNumbers');
+  const textEl = document.getElementById('aiNumbersText');
+  const res = document.getElementById('aiNumbersResult');
+  const hint = document.getElementById('aiNumbersHint');
+  if(btn) btn.disabled=true;
+  if(hint) hint.style.display='none';
+  if(res) res.style.display='block';
+  if(textEl){ textEl.className='ai-body loading-anim'; textEl.textContent='Analyzing your numbers and crafting personalized coaching…'; }
+  try{
+    const text = await callAI(profileCtx()+numCtx()+' Give 5 specific coaching tips to hit this income goal.');
+    showAiNumbers(text);
+    save();
+  } catch(e){ if(textEl){ textEl.classList.remove('loading-anim'); textEl.textContent = '⚠️ AI unavailable — please contact your administrator.' + (e.message ? ' (' + e.message + ')' : ''); } }
+  if(btn) btn.disabled=false;
+}
+
+function showAiDisc(text){
+  state.aiDisc = text;
+  const res = document.getElementById('aiDiscResult');
+  const hint = document.getElementById('aiDiscHint');
+  const textEl = document.getElementById('aiDiscText');
+  const chips = document.getElementById('aiDiscChips');
+  if(res) res.style.display='block';
+  if(hint) hint.style.display='none';
+  if(textEl){ textEl.textContent=text; textEl.classList.remove('loading-anim'); }
+  // Build chips from bullet lines
+  if(chips){
+    const lines = text.split('\n').map(l=>l.replace(/^[•\-\d.]+\s*/,'').trim()).filter(l=>l.length>10).slice(0,8);
+    chips.innerHTML = lines.map(s=>`<div class="chip" style="font-size:11px" onclick="fillFirstEmptyDisc('${s.replace(/'/g,"\\'")}')">+ ${s.substring(0,50)}${s.length>50?'…':''}</div>`).join('');
+  }
+}
+function fillFirstEmptyDisc(txt){
+  const idx = state.disciplines.findIndex(d=>!d.trim());
+  const i = idx>=0 ? idx : 0;
+  const el = document.getElementById('disc_'+i);
+  if(el){ el.value=txt; state.disciplines[i]=txt; save(); }
+}
+async function getAiDisc(){
+  const btn = document.getElementById('btnAiDisc');
+  const textEl = document.getElementById('aiDiscText');
+  const res = document.getElementById('aiDiscResult');
+  const hint = document.getElementById('aiDiscHint');
+  if(btn) btn.disabled=true;
+  if(hint) hint.style.display='none';
+  if(res) res.style.display='block';
+  if(textEl){ textEl.className='ai-body loading-anim'; textEl.textContent='Generating custom discipline ideas…'; }
+  try{
+    const text = await callAI(profileCtx()+numCtx()+' Suggest 6 specific, measurable weekly or monthly disciplines with exact numbers. Use • bullets.');
+    showAiDisc(text);
+    save();
+  } catch(e){ if(textEl){ textEl.classList.remove('loading-anim'); textEl.textContent = '⚠️ AI unavailable — please contact your administrator.' + (e.message ? ' (' + e.message + ')' : ''); } }
+  if(btn) btn.disabled=false;
+}
+
+async function getImpAI(i){
+  readFormIntoState();
+  const imp = state.improvements[i];
+  if(!imp.area){ alert('Please enter an improvement area first.'); return; }
+  const btn = document.getElementById('btnImpAI_'+i);
+  const wrap = document.getElementById('impAIWrap_'+i);
+  const textEl = document.getElementById('impAIText_'+i);
+  const inclWrap = document.getElementById('imp_incl_wrap_'+i);
+  if(btn) btn.disabled=true;
+  if(wrap) wrap.style.display='block';
+  if(inclWrap) inclWrap.style.display='flex';
+  if(textEl){ textEl.className='ai-body loading-anim'; textEl.textContent='Building your action plan…'; }
+  try{
+    const text = await callAI(`${profileCtx()}${numCtx()} LO wants to improve: "${imp.area}"${imp.date?` by ${imp.date}`:''}.  Give 4 specific, measurable action steps with milestones. Use • bullets.`);
+    showImpAI(i, text);
+    save();
+  } catch(e){ if(textEl){ textEl.classList.remove('loading-anim'); textEl.textContent = '⚠️ AI unavailable — please contact your administrator.' + (e.message ? ' (' + e.message + ')' : ''); } }
+  if(btn) btn.disabled=false;
+}
+
+async function askCoach(){
+  const q = document.getElementById('askQ')?.value?.trim();
+  if(!q) return;
+  const btn = document.getElementById('askBtn');
+  const res = document.getElementById('askResult');
+  if(btn) btn.disabled=true;
+  if(res){ res.style.display='block'; res.textContent='Thinking…'; res.style.fontStyle='italic'; res.style.color='var(--sage)'; }
+  try{
+    const text = await callAI(`${profileCtx()}${numCtx()} Question from LO: ${q}`);
+    if(res){ res.style.display='block'; res.textContent=text; res.style.fontStyle='normal'; res.style.color='#1A3A22'; }
+  } catch(e){ if(res){ res.style.display='block'; res.style.fontStyle='normal'; res.textContent = '⚠️ AI unavailable — please contact your administrator.' + (e.message ? ' (' + e.message + ')' : ''); } }
+  if(btn) btn.disabled=false;
+}
+
+// ── EMAIL ────────────────────────────────────────────────────
+function buildEmailBody(){
+  readFormIntoState();
+  const inc   = parseFloat(document.getElementById('n_income')?.value)||0;
+  const comm  = parseFloat(document.getElementById('n_comm')?.value)||0;
+  const loan  = parseFloat(document.getElementById('n_loan')?.value)||0;
+  const fr    = parseInt(document.getElementById('n_fr')?.value)||90;
+  const pr    = parseInt(document.getElementById('n_pr')?.value)||50;
+  const yr    = document.getElementById('n_year')?.value||new Date().getFullYear()+1;
+  const fn    = document.getElementById('p_firstName')?.value||'';
+  const ln    = document.getElementById('p_lastName')?.value||'';
+  const loansY = comm>0 ? inc/comm : 0;
+  const volY   = loansY*loan;
+  const subsW  = fr>0 ? (loansY/52)/(fr/100) : 0;
+  const pqW    = pr>0 ? subsW/(pr/100) : 0;
+  const note   = document.getElementById('emailNote')?.value||'';
+
+  const lines = [
+    `${fn} ${ln} — Business Plan ${yr}`,
+    `Generated: ${new Date().toLocaleDateString()}`,
+    '',
+    '════════════════════════════════════',
+    '  STEP 1 — KNOW YOUR NUMBERS',
+    '════════════════════════════════════',
+    `Income Goal:        ${fmt(inc)}`,
+    `Loans Required:     ${Math.ceil(loansY)} / year`,
+    `PreQuals/Week:      ${Math.ceil(pqW)}`,
+    `Apps/Week:          ${Math.ceil(subsW)}`,
+    `Funding Rate:       ${fr}%`,
+    `PQ→App Rate:        ${pr}%`,
+    `Volume/Year:        ${fmt(volY)}`,
+    `Volume/Month:       ${fmt(volY/12)}`,
+    '',
+    '════════════════════════════════════',
+    '  STEP 2 — MY 6 DISCIPLINES',
+    '════════════════════════════════════',
+    ...state.disciplines.map((d,i)=> d ? `${i+1}. ${d}` : `${i+1}. (not yet set)`),
+    '',
+    '════════════════════════════════════',
+    '  STEP 3 — 5 IMPROVEMENT GOALS',
+    '════════════════════════════════════',
+    ...state.improvements.map((im,i)=> im.area ? `${i+1}. ${im.area}${im.date?` — Target: ${im.date}`:''}` : `${i+1}. (not yet set)`),
+  ];
+
+  // AI sections
+  if(getChecked('inclNumbers') && state.aiNumbers){
+    lines.push('','════════════════════════════════════','  AI NUMBERS COACHING','════════════════════════════════════', state.aiNumbers);
+  }
+  if(getChecked('inclDisc') && state.aiDisc){
+    lines.push('','════════════════════════════════════','  AI DISCIPLINES COACHING','════════════════════════════════════', state.aiDisc);
+  }
+  state.improvements.forEach((im,i)=>{
+    if(getChecked(`imp_incl_${i}`) && im.ai){
+      lines.push('','════════════════════════════════════',`  AI ACTION PLAN — IMPROVEMENT #${i+1}: ${im.area.toUpperCase()}${im.date?` (Target: ${im.date})`:''}`, '════════════════════════════════════', im.ai);
+    }
+  });
+
+  if(note){
+    lines.push('','════════════════════════════════════','  MY NOTE','════════════════════════════════════', note);
+  }
+
+  lines.push('','────────────────────────────────────','Signature: _______________________________   Date: ___________','','Northeast Financial · LO Business Plan Tool');
+  return lines.join('\n');
+}
+
+function sendEmail(){
+  const toSelf = document.getElementById('emailSelf')?.value?.trim();
+  const toMgr  = document.getElementById('emailManager')?.value?.trim();
+  const fn     = document.getElementById('p_firstName')?.value||'LO';
+  const ln     = document.getElementById('p_lastName')?.value||'';
+  const yr     = document.getElementById('n_year')?.value||new Date().getFullYear()+1;
+
+  if(!toSelf && !toMgr){ alert('Please enter at least one email address.'); return; }
+
+  const to      = [toMgr, toSelf].filter(Boolean).join(',');
+  const subject = encodeURIComponent(`${fn} ${ln} — Business Plan ${yr}`);
+  const body    = encodeURIComponent(buildEmailBody());
+  window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+}
+
+function copyPlanText(){
+  const text = buildEmailBody();
+  navigator.clipboard.writeText(text)
+    .then(()=>alert('Plan copied to clipboard!'))
+    .catch(()=>{
+      // Fallback
+      const ta=document.createElement('textarea');
+      ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+      alert('Plan copied to clipboard!');
+    });
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  loadState();
+  buildDiscGrid();
+  buildImpContainer();
+  fillFormFromState();
+  calc();
+});
+</script>
+</body>
+</html>
